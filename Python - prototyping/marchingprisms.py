@@ -29,43 +29,43 @@ prismlookup = [                                 # 0 1 2 3 4 5
     [(3,4,5)],                                  # 0 0 0 1 1 1 - triangle on vertical midpoints
     [(1,2,4)],                                  # 0 0 1 0 0 0 - triangle around outlier
     [(8,7,2),(1,2,7)],                          # 0 0 1 0 0 1 - quad (2 x triangle) across midpoints
-    [(6,5,1),(5,2,1)],                          # 0 0 1 0 1 0 - tunnel between above vertices
+    [(2,1,5),(6,5,1),(1,4,6),(8,6,4)],          # 0 0 1 0 1 0 - tunnel between above vertices
     [(1,6,7),(1,2,6),(2,5,6)],                  # 0 0 1 0 1 1 - triangulated wall across above and below regions 2,1,6,7,5
-    [],                                         # 0 0 1 1 0 0 - tunnel between above vertices
+    [(1,2,3),(6,3,2),(2,4,6),(7,6,4)],          # 0 0 1 1 0 0 - tunnel between above vertices
     [(2,8,6),(6,2,1),(1,3,6)],                  # 0 0 1 1 0 1 - triangulated wall across above and below regions
-    [(4,7,8),(1,2,5),(1,2,3)],                  # 0 0 1 1 1 0 - triangle around lone below vertex and quad across pair of below vertices
-    [(1,2,5),(1,2,3)],                          # 0 0 1 1 1 1 - quad (2 x triangle) across midpoints
+    [(4,7,8),(1,2,5),(1,3,5)],                  # 0 0 1 1 1 0 - triangle around lone below vertex and quad across pair of below vertices
+    [(1,2,5),(1,3,5)],                          # 0 0 1 1 1 1 - quad (2 x triangle) across midpoints
     [(5,2,0)],                                  # 0 1 0 0 0 0 - triangle around outlier
-    [],                                         # 0 1 0 0 0 1 - tunnel between above vertices
+    [(2,0,4),(7,4,0),(0,5,7),(8,7,5)],          # 0 1 0 0 0 1 - tunnel between above vertices
     [(8,2,0),(0,6,8)],                          # 0 1 0 0 1 0 - quad (2 x triangle) across midpoints
-    [(0,7,6),(0,2,7),(2,4,7)],                                         # 0 1 0 0 1 1 - triangulated wall across above and below regions
-    [],                                         # 0 1 0 1 0 0 - tunnel between above vertices
+    [(0,7,6),(0,2,7),(2,4,7)],                  # 0 1 0 0 1 1 - triangulated wall across above and below regions
+    [(0,2,3),(7,3,2),(2,5,7),(6,7,5)],          # 0 1 0 1 0 0 - tunnel between above vertices
     [(5,2,0),(3,6,8),(8,4,3)],                  # 0 1 0 1 0 1 - triangle around lone below vertex and quad across pair of below vertices
-    [],                                         # 0 1 0 1 1 0 - triangulated wall across above and below regions
+    [(2,7,8),(2,0,7),(0,3,7)],                                         # 0 1 0 1 1 0 - triangulated wall across above and below regions
     [(3,2,0),(2,3,4)],                          # 0 1 0 1 1 1 - quad (2 x triangle) across midpoints
     [(5,4,0),(4,1,0)],                          # 0 1 1 0 0 0 - quad (2 x triangle) across midpoints
-    [],                                         # 0 1 1 0 0 1 - triangulated wall across above and below regions
-    [],                                         # 0 1 1 0 1 0 - triangulated wall across above and below regions
+    [(7,0,1),(7,8,0),(8,5,0)],                                         # 0 1 1 0 0 1 - triangulated wall across above and below regions
+    [(6,1,0),(6,8,1),(8,4,1)],                                         # 0 1 1 0 1 0 - triangulated wall across above and below regions
     [(0,1,6),(1,6,7)],                          # 0 1 1 0 1 1 - quad (2 x triangle) across midpoints
     [(7,6,3),(5,4,0),(4,1,0)],                  # 0 1 1 1 0 0 - triangle around lone below vertex and quad across pair of below vertices
     [(3,1,0),(8,6,5)],                          # 0 1 1 1 0 1 - two separate triangles around outliers
     [(3,1,0),(4,7,8)],                          # 0 1 1 1 1 0 - two separate triangles around outliers
     [(3,1,0)],                                  # 0 1 1 1 1 1 - triangle around outlier
     [(0,1,3)],                                  # 1 0 0 0 0 0 - triangle around outlier
-    [],                                         # 1 0 0 0 0 1 - tunnel between above vertices
-    [],                                         # 1 0 0 0 1 0 - tunnel between above vertices
+    [(1,0,4),(8,4,0),(0,3,8),(7,8,3)],          # 1 0 0 0 0 1 - tunnel between above vertices
+    [(0,1,5),(8,5,1),(1,3,8),(6,8,3)],          # 1 0 0 0 1 0 - tunnel between above vertices
     [(3,6,7),(5,4,0),(4,1,0)],                  # 1 0 0 0 1 1 - triangle around lone below vertex and quad across pair of below vertices
     [(6,1,0),(7,6,1)],                          # 1 0 0 1 0 0 - quad (2 x triangle) across midpoints
-    [(0,1,6),(1,8,6),(1,4,8)],                                         # 1 0 0 1 0 1 - triangulated wall across above and below regions
-    [],                                         # 1 0 0 1 1 0 - triangulated wall across above and below regions
-    [(0,4,5),(0,1,1)],                          # 1 0 0 1 1 1 - quad (2 x triangle) across midpoints
+    [(0,1,6),(1,8,6),(1,4,8)],                  # 1 0 0 1 0 1 - triangulated wall across above and below regions
+    [(1,8,7),(1,0,8),(0,5,8)],                  # 1 0 0 1 1 0 - triangulated wall across above and below regions
+    [(0,4,5),(0,1,4)],                          # 1 0 0 1 1 1 - quad (2 x triangle) across midpoints
     [(0,2,3),(4,3,2)],                          # 1 0 1 0 0 0 - quad (2 x triangle) across midpoints
-    [],                                         # 1 0 1 0 0 1 - triangulated wall across above and below regions
+    [(8,2,0),(0,8,7),(7,3,0)],                                         # 1 0 1 0 0 1 - triangulated wall across above and below regions
     [(0,2,5),(8,6,3),(3,4,8)],                  # 1 0 1 0 1 0 - triangle around lone below vertex and quad across pair of below vertices
     [(0,2,5),(3,6,7)],                          # 1 0 1 0 1 1 - two separate triangles around outliers
     [(6,7,0),(7,2,0),(7,4,2)],                  # 1 0 1 1 0 0 - triangulated wall across above and below regions
     [(0,2,8),(8,6,0)],                          # 1 0 1 1 0 1 - quad (2 x triangle) across midpoints
-    [],                                         # 1 0 1 1 1 0 - triangulated wall across above and below regions
+    [(0,2,5),(8,7,4)],                                         # 1 0 1 1 1 0 - triangulated wall across above and below regions
     [(0,2,5)],                                  # 1 0 1 1 1 1 - triangle around outlier
     [(5,2,1),(1,3,5)],                          # 1 1 0 0 0 0 - quad (2 x triangle) across midpoints
     [(4,2,1),(3,5,8),(8,7,3)],                  # 1 1 0 0 0 1 - triangle around lone below vertex and quad across pair of below vertices
@@ -84,6 +84,20 @@ prismlookup = [                                 # 0 1 2 3 4 5
     [(4,7,8)],                                  # 1 1 1 1 1 0 - triangle around outlier
     [],                                         # 1 1 1 1 1 1 - none
 ]
+
+def printDesmosLookup():
+    output = r"\left["
+    for triangles in prismlookup:
+        output += r"\begin{bmatrix}"
+        output += r"\\".join(f"{tri[0]}&{tri[1]}&{tri[2]}" for tri in triangles)
+        output += r"\end{bmatrix},"
+    output = output[:-1] + r"\right]"
+    return output
+
+ppc.copy(printDesmosLookup()) 
+input("lookup")
+        
+
 
 SQRT_3 = 3**0.5
 
@@ -229,7 +243,7 @@ testCoords = [
     np.array([0.5,-0.5*SQRT_3,0]),
 ]
 
-testLattice,testvalues = genPrismLattice(-5,-5,-5,10,20,10,1, lambda p: np.sum(np.square(p)) - 16)
+testLattice,testvalues = genPrismLattice(-5,-5,-5,10,15,20,1, lambda p: np.dot(np.sin(p),np.cos(np.ravel(np.matrix([[0,1,0],[0,0,1],[1,0,0]]) @ p))))
 
 triangles, indices = marchingPrismsLattice(testLattice,testvalues)
 
