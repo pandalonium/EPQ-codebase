@@ -92,8 +92,8 @@ for tri in triangles:
   vertices[tri[0]],
   vertices[tri[1]],
   vertices[tri[2]],
-  50)
-
+  1)
+print(len(pts))
 ptsnorm = [np.divide(pt,np.sqrt(np.sum(np.square(pt)))) for pt in pts]
 
 for window in range(0,len(ptsnorm),10000):
