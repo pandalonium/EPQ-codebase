@@ -106,22 +106,22 @@ PointSphere::PointSphere(double radius, int subdivisions) {
 				// Build edges
 				this->mEdges.push_back({ layerInd + j, layerInd + ((j + 1) % layerSize) });
 				if (j % (layerSize / 3) == 1) {
-					this->mEdges.push_back({ layerInd + j, layerInd + ((j - 2) % layerSize) });
+					this->mEdges.push_back({ layerInd + j, layerInd + ((j - 2 + layerSize) % layerSize) });
 				}
-				if (i == layers.size() - 1) { continue; }
+				if (i == layers.size() - 2) { continue; }
 				if (j == 0) {
 					this->mEdges.push_back({ layerInd + j, layerInd + 2*layerSize + j + 7 });
 					this->mEdges.push_back({ layerInd + j, layerInd + 2*layerSize + j + 8 });
 				}
-				if (0 <= j <= layerSize / 3) {
+				if (0 <= j and j <= layerSize / 3) {
 					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 1 });
 					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 2 });
 				}
-				if (layerSize / 3 <= j <= 2 * layerSize / 3) {
+				if (layerSize / 3 <= j and j <= 2 * (layerSize / 3)) {
 					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 4 });
 					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 5 });
 				}
-				if (2*layerSize / 3 <= j) {
+				if (2* (layerSize / 3) <= j) {
 					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 7 });
 					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 8 });
 				}
