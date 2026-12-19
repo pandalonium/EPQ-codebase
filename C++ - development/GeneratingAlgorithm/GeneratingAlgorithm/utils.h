@@ -29,4 +29,6 @@ typedef struct TriangleInds {
 	TriangleInds(size_t a, size_t b, size_t c);
 } TriangleInds;
 
-std::string genLatex3D(std::vector<Point3> points);
+std::string genLatexPoints(std::vector<Point3> points);
+std::string genLatexEdges(std::vector<std::pair<Point3, Point3>> edges);
+std::string genLatex2DInt(std::vector<std::pair<size_t, size_t>> pairs);

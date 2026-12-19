@@ -9,8 +9,10 @@ class PointSphere {
 public:
 	
 	PointSphere(double radius, int subdivisions);
-	Point3 getCoordinate(size_t ind);
+	const Point3& getCoordinate(size_t ind);
 	const size_t getNPoints();
+	const std::pair<size_t, size_t>& getEdge(size_t ind);
+	const size_t getNEdges();
 	double getConcA(size_t ind);
 	double getConcB(size_t ind);
 private:

@@ -21,10 +21,29 @@ double abs(Point3& p) {
 Triangle3::Triangle3(Point3 a, Point3 b, Point3 c) : a(a), b(b), c(c) {};
 TriangleInds::TriangleInds(size_t a, size_t b, size_t c) : a(a), b(b), c(c) {};
 
-std::string genLatex3D(std::vector<Point3> points) {
+std::string genLatexPoints(std::vector<Point3> points) {
 	std::string output = "\\left[";
 	for (const Point3& pt : points) {
 		output += std::format("\\left({0:.3f},{1:.3f},{2:.3f}\\right),", pt.x, pt.y, pt.z);
+	}
+	output.pop_back();
+	output += "\\right]";
+	return output;
+}
+
+std::string genLatexEdges(std::vector<std::pair<Point3, Point3>> edges) {
+	std::string output = "\\left[";
+	for (const auto& [pt1,pt2] : edges) {
+		output += std::format("\\begin{{bmatrix}}{0:.3f}&{1:.3f}&{2:.3f}\\\\{3:.3f}&{4:.3f}&{5:.3f}\\end{{bmatrix}},", pt1.x, pt1.y, pt1.z, pt2.x, pt2.y, pt2.z);
+	}
+	output.pop_back();
+	output += "\\right]";
+	return output;
+}
+std::string genLatex2DInt(std::vector<std::pair<size_t, size_t>> pairs) {
+	std::string output = "\\left[";
+	for (const auto& [ind1, ind2] : pairs) {
+		output += std::format("\\left({0},{1}\\right),", ind1, ind2);
 	}
 	output.pop_back();
 	output += "\\right]";

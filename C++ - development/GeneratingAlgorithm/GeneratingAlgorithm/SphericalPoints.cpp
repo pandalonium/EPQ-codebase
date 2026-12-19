@@ -85,23 +85,58 @@ PointSphere::PointSphere(double radius, int subdivisions) {
 	std::vector<std::vector<Point3>> outerLayers;
 	subdividedFaces.reserve(20);
 	for (const TriangleInds& triangle : ICO_FACES) {
+		// Index of point j of layer i and subdivisions n with start ind s:
+		// x = (n % 3) + 3*i
+		// s + x*(x+1) / 2 + j
+		size_t startInd = this->mCoordinates.size();
 		auto subdivided = subdivideFace({ ICO_VERTICES.at(triangle.a),ICO_VERTICES.at(triangle.b),ICO_VERTICES.at(triangle.c)},subdivisions);
+		std::vector<std::vector<Point3>> layers;
+		layers.reserve(subdivisions / 3 + 1);
 		// Work from the middle of a face outwards
-		for (int i = subdivisions % 3;i < subdivisions;i += 3) {
+		for (int i = subdivisions % 3;i <= subdivisions;i += 3) {
 			std::vector<Point3> layer = subTriangle(subdivided, subdivisions, i);
-			size_t startInd = this->mCoordinates.size();
-			for (int j = 0; j < layer.size(); j++) {
-				lastLayerInds.push_back(startInd + j);
-				this->mCoordinates.push_back(layer.at(j));
-				this->mEdges.push_back({ startInd + j,startInd + ((j + 1) % layer.size()) });
+			layers.push_back(layer);
+		}
+		size_t layerInd = startInd;
+		for (int i = 0; i < layers.size() - 1; i++) {
+			size_t layerWidth = (subdivisions % 3) + 3 * i;
+			size_t layerSize = (layerWidth == 0) ? 1 : 3 * layerWidth;
+			for (int j = 0; j < layerSize; j++) {
+				this->mCoordinates.push_back(layers.at(i).at(j));
+				// Build edges
+				this->mEdges.push_back({ layerInd + j, layerInd + ((j + 1) % layerSize) });
+				if (j % (layerSize / 3) == 1) {
+					this->mEdges.push_back({ layerInd + j, layerInd + ((j - 2) % layerSize) });
+				}
+				if (i == layers.size() - 1) { continue; }
+				if (j == 0) {
+					this->mEdges.push_back({ layerInd + j, layerInd + 2*layerSize + j + 7 });
+					this->mEdges.push_back({ layerInd + j, layerInd + 2*layerSize + j + 8 });
+				}
+				if (0 <= j <= layerSize / 3) {
+					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 1 });
+					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 2 });
+				}
+				if (layerSize / 3 <= j <= 2 * layerSize / 3) {
+					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 4 });
+					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 5 });
+				}
+				if (2*layerSize / 3 <= j) {
+					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 7 });
+					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 8 });
+				}
+
 			}
+			layerInd += layerSize;
 		}
 
 	}
 
 }; // TODO
 
-Point3 PointSphere::getCoordinate(size_t ind) { return this->mCoordinates.at(ind); }; // TODO
-const size_t PointSphere::getNPoints() { return this->mNPoints; };
+const Point3& PointSphere::getCoordinate(size_t ind) { return this->mCoordinates.at(ind); }; // TODO
+const size_t PointSphere::getNPoints() { return this->mCoordinates.size(); };
+const std::pair<size_t, size_t>& PointSphere::getEdge(size_t ind) { return this->mEdges.at(ind); }
+const size_t PointSphere::getNEdges() { return this->mEdges.size(); }
 double PointSphere::getConcA(size_t ind) { return 0; }; // TODO
 double PointSphere::getConcB(size_t ind) { return 0; }; // TODO
