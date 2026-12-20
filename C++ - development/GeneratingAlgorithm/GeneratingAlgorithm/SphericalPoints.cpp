@@ -40,7 +40,9 @@ inline std::vector<Point3> subTriangle(std::vector<std::vector<Point3>> lattice,
 	return output;
 }
 
-PointSphere::PointSphere(double radius, int subdivisions) {
+PointSphere::PointSphere(double radius, int subdivisions)
+	: mCoordinates(20 + (subdivisions-1) * 30, Point3(0, 0, 0))
+{
 	const std::vector<Point3> ICO_VERTICES = {
 		{0, -0.5, -0.8090169943749475 },
 		{0, 0.5, -0.8090169943749475  },
@@ -57,29 +59,122 @@ PointSphere::PointSphere(double radius, int subdivisions) {
 	};
 
 	const std::vector<TriangleInds> ICO_FACES = {
-		{0, 1, 4},
-		{0, 1, 6},
-		{0, 4, 8},
-		{0, 6, 9},
-		{0, 8, 9},
-		{1, 4, 10},
-		{1, 6, 11},
-		{1, 10, 11},
-		{2, 3, 5},
-		{2, 3, 7},
-		{2, 5, 8},
-		{2, 7, 9},
-		{2, 8, 9},
-		{3, 5, 10},
-		{3, 7, 11},
-		{3, 10, 11},
-		{4, 5, 8},
-		{4, 5, 10},
-		{6, 7, 9},
-		{6, 7, 11}
+		{0, 1, 4},		// 0
+		{0, 1, 6},		// 1
+		{0, 4, 8},		// 2
+		{0, 6, 9},		// 3
+		{0, 8, 9},		// 4
+		{1, 4, 10},		// 5
+		{1, 6, 11},		// 6
+		{1, 10, 11},	// 7
+		{2, 3, 5},		// 8
+		{2, 3, 7},		// 9
+		{2, 5, 8},		// 10
+		{2, 7, 9},		// 11
+		{2, 8, 9},		// 12
+		{3, 5, 10},		// 13
+		{3, 7, 11},		// 14
+		{3, 10, 11},	// 15
+		{4, 5, 8},		// 16
+		{4, 5, 10},		// 17
+		{6, 7, 9},		// 18
+		{6, 7, 11}		// 19
 	};
+	// Specifies which faces are responsible for 'finding' which of the main icosahedral vertices
+	const std::vector<std::vector<size_t>> FACE_MAIN_VERTICES = {
+		{ 0, 1, 4 },						// 0
+		{ 6 },							// 1
+		{ 8 },							// 2
+		{ 9 },							// 3
+		{},								// 4
+		{ 10 },							// 5
+		{ 11 },							// 6
+		{},								// 7
+		{ 2,3,5 },						// 8
+		{ 7 },							// 9
+		{},{},{},{},{},{},{},{},{}		// 10-19
+	};
+
+	const std::vector<std::pair<size_t, size_t>> ICO_EDGES = {
+		{ 0,1 },   // 00
+		{ 0,4 },   // 01
+		{ 0,6 },   // 02
+		{ 0,8 },   // 03
+		{ 0,9 },   // 04
+		{ 1,4 },   // 05
+		{ 1,6 },   // 06
+		{ 1,10 },  // 07
+		{ 1,11 },  // 08
+		{ 2,3 },   // 09
+		{ 2,5 },   // 10
+		{ 2,7 },   // 11
+		{ 2,8 },   // 12
+		{ 2,9 },   // 13
+		{ 3,5 },   // 14
+		{ 3,7 },   // 15
+		{ 3,10 },  // 16
+		{ 3,11 },  // 17
+		{ 4,5 },   // 18
+		{ 4,8 },   // 19
+		{ 4,10 },  // 20
+		{ 5,8 },   // 21
+		{ 5,10 },  // 22
+		{ 6,7 },   // 23
+		{ 6,9 },   // 24
+		{ 6,11 },  // 25
+		{ 7,9 },   // 26
+		{ 7,11 },  // 27
+		{ 8,9 },   // 28
+		{ 10,11 }, // 29
+	};
+	const std::vector<std::vector<size_t>> FACE_ALL_EDGES = {
+		{ 0, 5, 1 },
+		{ 0,6,2 },
+		{ 1,19,3 },
+		{ 2,24,4 },
+		{ 3,28,4 },
+		{ 5,20,7 },
+		{ 6,25,8 },
+		{ 7,29,8 },
+		{ 9,14,10 },
+		{ 9,15,11 },
+		{ 10,21,12 },
+		{ 11,26,13 },
+		{ 12,28,13 },
+		{ 14,22,16 },
+		{ 15,27,17 },
+		{ 16,29,17 },
+		{ 18,21,19 },
+		{ 18,22,20 },
+		{ 23,26,24 },
+		{ 23,27,25 },
+	};
+
+	// Specifies which faces are responsible for 'finding' which of the main icosahedral edges
+	const std::vector<std::vector<size_t>> FACE_MAIN_EDGES = {
+		{ 0,1,5 },						// 0
+		{ 2,6 },						// 1
+		{ 3,19 },						// 2
+		{ 4,24 },						// 3
+		{ 28 },							// 4
+		{ 7,20 },						// 5
+		{ 8,25 },						// 6
+		{ 29 },							// 7
+		{ 9,10,14 },					// 8
+		{ 11,15 },						// 9
+		{ 12,21 },							// 10
+		{ 13,26 },							// 11
+		{  },							// 12
+		{ 16,22 },							// 13
+		{ 17,27 },							// 14
+		{  },							// 15
+		{ 18 },							// 16
+		{  },							// 17
+		{ 23 },							// 18
+		{  },							// 19
+	};	
+
 	this->mNPoints = 10 * (subdivisions + 1) * (subdivisions + 2);
-	this->mCoordinates.reserve(this->mNPoints);
 	std::vector<std::vector<std::vector<Point3>>> subdividedFaces;
 	std::vector<size_t> lastLayerInds;
 	std::vector<std::vector<Point3>> outerLayers;
