@@ -1,4 +1,5 @@
 #include "SphericalPoints.h"
+#include <algorithm>
 
 inline std::vector<std::vector<Point3>> subdivideFace(Triangle3 tri, unsigned int n) {
 	std::vector<std::vector<Point3>> output;
@@ -41,7 +42,6 @@ inline std::vector<Point3> subTriangle(std::vector<std::vector<Point3>> lattice,
 }
 
 PointSphere::PointSphere(double radius, int subdivisions)
-	: mCoordinates(20 + (subdivisions-1) * 30, Point3(0, 0, 0))
 {
 	const std::vector<Point3> ICO_VERTICES = {
 		{0, -0.5, -0.8090169943749475 },
@@ -55,9 +55,11 @@ PointSphere::PointSphere(double radius, int subdivisions)
 		{-0.5, -0.8090169943749475, 0 },
 		{0.5, -0.8090169943749475, 0  },
 		{-0.5, 0.8090169943749475, 0  },
-		{0.5, 0.8090169943749475, 0   }
+		{0.5, 0.8090169943749475, 0 }
 	};
-
+	for (size_t i = 0; i < 12; i++) {
+		this->mCoordinates.push_back(ICO_VERTICES.at(i) * (1.0 / abs(ICO_VERTICES.at(i))));
+	}
 	const std::vector<TriangleInds> ICO_FACES = {
 		{0, 1, 4},		// 0
 		{0, 1, 6},		// 1
@@ -80,22 +82,7 @@ PointSphere::PointSphere(double radius, int subdivisions)
 		{6, 7, 9},		// 18
 		{6, 7, 11}		// 19
 	};
-	// Specifies which faces are responsible for 'finding' which of the main icosahedral vertices
-	const std::vector<std::vector<size_t>> FACE_MAIN_VERTICES = {
-		{ 0, 1, 4 },						// 0
-		{ 6 },							// 1
-		{ 8 },							// 2
-		{ 9 },							// 3
-		{},								// 4
-		{ 10 },							// 5
-		{ 11 },							// 6
-		{},								// 7
-		{ 2,3,5 },						// 8
-		{ 7 },							// 9
-		{},{},{},{},{},{},{},{},{}		// 10-19
-	};
-
-	const std::vector<std::pair<size_t, size_t>> ICO_EDGES = {
+	const std::vector<std::pair<size_t,size_t>> ICO_EDGES = {
 		{ 0,1 },   // 00
 		{ 0,4 },   // 01
 		{ 0,6 },   // 02
@@ -127,63 +114,53 @@ PointSphere::PointSphere(double radius, int subdivisions)
 		{ 8,9 },   // 28
 		{ 10,11 }, // 29
 	};
-	const std::vector<std::vector<size_t>> FACE_ALL_EDGES = {
-		{ 0, 5, 1 },
-		{ 0,6,2 },
-		{ 1,19,3 },
-		{ 2,24,4 },
-		{ 3,28,4 },
-		{ 5,20,7 },
-		{ 6,25,8 },
-		{ 7,29,8 },
-		{ 9,14,10 },
-		{ 9,15,11 },
-		{ 10,21,12 },
-		{ 11,26,13 },
-		{ 12,28,13 },
-		{ 14,22,16 },
-		{ 15,27,17 },
-		{ 16,29,17 },
-		{ 18,21,19 },
-		{ 18,22,20 },
-		{ 23,26,24 },
-		{ 23,27,25 },
+	double sd_rcpl = (1.0 / subdivisions);
+	double t = 0;
+	for (size_t i = 0; i < 30; i++) {
+		const auto& [startI, endI] = ICO_EDGES.at(i);
+		const Point3& start = ICO_VERTICES.at(startI);
+		const Point3& end = ICO_VERTICES.at(endI);
+		for (size_t j = 1; j <= subdivisions - 1; j++) {
+			t = j * sd_rcpl;
+			Point3 lerp = end * (1 - t) + start * t;
+			this->mCoordinates.push_back(lerp * (1 / abs(lerp)));
+		}
+	}
+	const std::vector<TriangleInds> FACE_ALL_EDGES = {
+		{ 0,  1,  5, },
+		{ 0,  2,  6, },
+		{ 1,  3,  19 },
+		{ 2,  4,  24 },
+		{ 3,  4,  28 },
+		{ 5,  7,  20 },
+		{ 6,  8,  25 },
+		{ 7,  8,  29 },
+		{ 9,  10, 14 },
+		{ 9,  11, 15 },
+		{ 10, 12, 21 },
+		{ 11, 13, 26 },
+		{ 12, 13, 28 },
+		{ 14, 16, 22 },
+		{ 15, 17, 27 },
+		{ 16, 17, 29 },
+		{ 18, 19, 21 },
+		{ 18, 20, 22 },
+		{ 23, 24, 26 },
+		{ 23, 25, 27 },
 	};
 
-	// Specifies which faces are responsible for 'finding' which of the main icosahedral edges
-	const std::vector<std::vector<size_t>> FACE_MAIN_EDGES = {
-		{ 0,1,5 },						// 0
-		{ 2,6 },						// 1
-		{ 3,19 },						// 2
-		{ 4,24 },						// 3
-		{ 28 },							// 4
-		{ 7,20 },						// 5
-		{ 8,25 },						// 6
-		{ 29 },							// 7
-		{ 9,10,14 },					// 8
-		{ 11,15 },						// 9
-		{ 12,21 },							// 10
-		{ 13,26 },							// 11
-		{  },							// 12
-		{ 16,22 },							// 13
-		{ 17,27 },							// 14
-		{  },							// 15
-		{ 18 },							// 16
-		{  },							// 17
-		{ 23 },							// 18
-		{  },							// 19
-	};	
+
 
 	this->mNPoints = 10 * (subdivisions + 1) * (subdivisions + 2);
 	std::vector<std::vector<std::vector<Point3>>> subdividedFaces;
 	std::vector<size_t> lastLayerInds;
 	std::vector<std::vector<Point3>> outerLayers;
 	subdividedFaces.reserve(20);
-	for (const TriangleInds& triangle : ICO_FACES) {
+	for (size_t faceInd = 0; faceInd < 20; faceInd++) {
 		// Index of point j of layer i and subdivisions n with start ind s:
 		// x = (n % 3) + 3*i
 		// s + x*(x+1) / 2 + j
-		size_t startInd = this->mCoordinates.size();
+		const TriangleInds& triangle = ICO_FACES.at(faceInd);
 		auto subdivided = subdivideFace({ ICO_VERTICES.at(triangle.a),ICO_VERTICES.at(triangle.b),ICO_VERTICES.at(triangle.c)},subdivisions);
 		std::vector<std::vector<Point3>> layers;
 		layers.reserve(subdivisions / 3 + 1);
@@ -192,6 +169,14 @@ PointSphere::PointSphere(double radius, int subdivisions)
 			std::vector<Point3> layer = subTriangle(subdivided, subdivisions, i);
 			layers.push_back(layer);
 		}
+		const TriangleInds& sides = FACE_ALL_EDGES[faceInd];
+		size_t side1 = sides.a;
+		bool side1order = ICO_EDGES.at(side1).first == ICO_FACES.at(faceInd).a;
+		size_t side2 = sides.b;
+		bool side2order = ICO_EDGES.at(side2).first == ICO_FACES.at(faceInd).b;
+		size_t side3 = sides.c;
+		bool side3order = ICO_EDGES.at(side3).first == ICO_FACES.at(faceInd).b;
+		size_t startInd = this->mCoordinates.size();
 		size_t layerInd = startInd;
 		for (int i = 0; i < layers.size() - 1; i++) {
 			size_t layerWidth = (subdivisions % 3) + 3 * i;
@@ -203,28 +188,62 @@ PointSphere::PointSphere(double radius, int subdivisions)
 				if (j % (layerSize / 3) == 1) {
 					this->mEdges.push_back({ layerInd + j, layerInd + ((j - 2 + layerSize) % layerSize) });
 				}
-				if (i == layers.size() - 2) { continue; }
-				if (j == 0) {
-					this->mEdges.push_back({ layerInd + j, layerInd + 2*layerSize + j + 7 });
-					this->mEdges.push_back({ layerInd + j, layerInd + 2*layerSize + j + 8 });
+				if (i == layers.size() - 2) {
+					if (j==0) {
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side3 + (side3order ? subdivisions - 2 : 0) });
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side3 + (side3order ? subdivisions - 3 : 1) });
+					}
+					if (0 <= j and j <= layerSize / 3) {
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side1 + (side1order ? j : subdivisions - 1 - j) });
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side1 + (side1order ? j+1 : subdivisions -2 - j) });
+					}
+					if (layerSize / 3 <= j and j <= 2 * (layerSize / 3)) {
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side2 + (side2order ? j - layerWidth + 1 : subdivisions-2 - j + layerWidth) });
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side2 + (side2order ? j - layerWidth + 2 : subdivisions - 3 - j + layerWidth) });
+					}
+					if (2 * (layerSize / 3) <= j) {
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side3 + (side3order ? j - layerWidth * 2 : subdivisions - 1 - j + 2 * layerWidth) });
+						this->mEdges.push_back({ layerInd + j, 12 + (subdivisions - 1) * side3 + (side3order ? j - layerWidth * 2 + 1 : subdivisions - 2 - j + 2*layerWidth)});
+					}
+
+
 				}
-				if (0 <= j and j <= layerSize / 3) {
-					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 1 });
-					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 2 });
-				}
-				if (layerSize / 3 <= j and j <= 2 * (layerSize / 3)) {
-					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 4 });
-					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 5 });
-				}
-				if (2* (layerSize / 3) <= j) {
-					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 7 });
-					this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 8 });
+				else {
+					if (j == 0) {
+						this->mEdges.push_back({ layerInd + j, layerInd + 2 * layerSize + j + 7 });
+						this->mEdges.push_back({ layerInd + j, layerInd + 2 * layerSize + j + 8 });
+					}
+					if (0 <= j and j <= layerSize / 3) {
+						this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 1 });
+						this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 2 });
+					}
+					if (layerSize / 3 <= j and j <= 2 * (layerSize / 3)) {
+						this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 4 });
+						this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 5 });
+					}
+					if (2 * (layerSize / 3) <= j) {
+						this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 7 });
+						this->mEdges.push_back({ layerInd + j, layerInd + layerSize + j + 8 });
+					}
 				}
 
 			}
 			layerInd += layerSize;
+			// Side 1 - Side 2
+			this->mEdges.push_back({ 12 + (subdivisions - 1) * side1 + (side1order ? subdivisions - 2 : 0), 12 + (subdivisions - 1) * side2 + (side2order ? 0 : subdivisions - 2) });
+			// Side 2 - Side 3
+			this->mEdges.push_back({ 12 + (subdivisions - 1) * side2 + (side2order ? subdivisions - 2 : 0), 12 + (subdivisions - 1) * side3 + (side3order ? 0 : subdivisions - 2) });
+			// Side 3 - Side 1
+			this->mEdges.push_back({ 12 + (subdivisions - 1) * side3 + (side3order ? subdivisions - 2 : 0), 12 + (subdivisions - 1) * side1 + (side1order ? 0 : subdivisions - 2) });
 		}
-
+		for (size_t i = 0; i < 30; i++) {
+			const auto& [end, start] = ICO_EDGES.at(i);
+			this->mEdges.push_back({ start, 12 + (subdivisions - 1) * i });
+			for (size_t j = 0; j < subdivisions - 2;j++) {
+				this->mEdges.push_back({ 12 + (subdivisions - 1) * i + j, 12 + (subdivisions - 1) * i + j + 1 });
+			}
+			this->mEdges.push_back({ 12 + (subdivisions - 1) * (i + 1) - 1, end });
+		}
 	}
 
 }; // TODO

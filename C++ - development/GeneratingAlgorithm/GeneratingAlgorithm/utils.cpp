@@ -14,7 +14,20 @@ Point3 Point3::operator*(double s) {
 	return Point3(this->x * s, this->y * s, this->z * s);
 }
 
-double abs(Point3& p) {
+Point3 operator+(const Point3& a, const Point3& b) {
+	return Point3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+Point3 operator-(const Point3& a, const Point3& b) {
+	return Point3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+Point3 operator*(const Point3& a, double s) {
+	return Point3(a.x * s, a.y * s, a.z * s);
+}
+Point3 operator*(double s, const Point3& a) {
+	return Point3(a.x * s, a.y * s, a.z * s);
+}
+
+double abs(const Point3& p) {
 	return sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
 }
 
@@ -24,7 +37,7 @@ TriangleInds::TriangleInds(size_t a, size_t b, size_t c) : a(a), b(b), c(c) {};
 std::string genLatexPoints(std::vector<Point3> points) {
 	std::string output = "\\left[";
 	for (const Point3& pt : points) {
-		output += std::format("\\left({0:.3f},{1:.3f},{2:.3f}\\right),", pt.x, pt.y, pt.z);
+		output += std::format("\\left({0:.4f},{1:.4f},{2:.4f}\\right),", pt.x, pt.y, pt.z);
 	}
 	output.pop_back();
 	output += "\\right]";
@@ -34,7 +47,7 @@ std::string genLatexPoints(std::vector<Point3> points) {
 std::string genLatexEdges(std::vector<std::pair<Point3, Point3>> edges) {
 	std::string output = "\\left[";
 	for (const auto& [pt1,pt2] : edges) {
-		output += std::format("\\begin{{bmatrix}}{0:.3f}&{1:.3f}&{2:.3f}\\\\{3:.3f}&{4:.3f}&{5:.3f}\\end{{bmatrix}},", pt1.x, pt1.y, pt1.z, pt2.x, pt2.y, pt2.z);
+		output += std::format("\\begin{{bmatrix}}{0:.4f}&{1:.4f}&{2:.4f}\\\\{3:.4f}&{4:.4f}&{5:.4f}\\end{{bmatrix}},", pt1.x, pt1.y, pt1.z, pt2.x, pt2.y, pt2.z);
 	}
 	output.pop_back();
 	output += "\\right]";
